@@ -67,6 +67,7 @@ jobs:
             python3 tests/watch_host.py
             python3 nrfb/profiles.py
             node nrfb/test.mjs
+            node nrfb/wizard.mjs
             node --check nrfb/install.js
             python3 tests/battery_full_host.py
             python3 tests/scan_candidate_host.py
@@ -121,6 +122,11 @@ jobs:
           version=v0.0.0-rc0
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then version="$GITHUB_REF_NAME"; fi
           python3 nrfb/package.py "$version"
+      - if: startsWith(github.ref, 'refs/tags/')
+        name: Retain previous verified images
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 nrfb/archive.py
       - if: startsWith(github.ref, 'refs/tags/')
         uses: actions/upload-pages-artifact@v3
         with:

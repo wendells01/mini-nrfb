@@ -47,7 +47,10 @@ async function comCabo(baud, tarefa) {
   try { return await tarefa(link); } finally { await link.close(); }
 }
 
+let factory = null;
 function invalidate() {
+  factory = null;
+  $("c-resgate").checked = false;
   st.img = st.checks = st.crcs = null;
   $('c-tipo').checked = $('c-risco').checked = false;
   $('l-checks').textContent = $('m-preparar').textContent = '';
@@ -60,10 +63,11 @@ function libera() {
   $('fs-instalar').disabled = !st.backupOk;
   $('passo-backup').dataset.estado = st.backupOk ? 'feito' : 'aberto';
   const pode = $('s-tipo').value === 'nrfb05' && st.backupOk && st.img && st.checks && st.checks.every(c => c[1]) && st.crcs && st.crcs.ok &&
-    !needsRescueWarning(st.checks) && $('c-risco').checked && $('c-tipo').checked;
+    (!needsRescueWarning(st.checks) || $('c-resgate').checked) && $('c-risco').checked && $('c-tipo').checked;
   $('b-gravar').disabled = !pode;
   $('b-restaurar').disabled = !(st.backupOk && backupRestaurar && $('c-canais').checked);
-  $('b-volta').disabled = !((st.backupOk || backupRestaurar) && $('s-tipo-volta').value === 'nrfb05' && $('c-volta').checked);
+  $('b-base').disabled = !((st.backupOk || backupRestaurar) && $('s-tipo-volta').value === 'nrfb05' && $('c-volta').checked);
+  $('b-volta').disabled = $('b-base').disabled || !factory;
 }
 
 /* ------------------------------------------------------------------ 1. backup */
@@ -146,7 +150,7 @@ $('f-stock').addEventListener('change', exclusive(async ev => {
 }));
 
 $('b-preparar').addEventListener('click', exclusive(async () => {
-  st.img = null; st.checks = null; libera();
+  invalidate();
   const tipo = $('s-tipo').value, p = $('p-preparar');
   $('l-checks').textContent = '';
   if (tipo !== 'nrfb05' || !st.backupOk) { msg('m-preparar', T('mini.pick_type'), 'ruim'); return; }
@@ -170,7 +174,7 @@ $('b-preparar').addEventListener('click', exclusive(async () => {
     p.value = 1;
     const linhas = [...crcs.res.map(([w, ok]) => [w, ok, '']), ...checks];
     $('l-checks').innerHTML = linhas.map(([w, ok, d]) => `<li>${ok ? '✓' : '✗'} ${w}${d ? ' · ' + d : ''}</li>`).join('');
-    if (needsRescueWarning(checks)) msg('m-preparar', T('mini.rescue_block'), 'ruim');
+    if (needsRescueWarning(checks)) msg('m-preparar', 'Confira os resultados e confirme o risco de recuperação abaixo.', 'ruim');
     else if (!checks.every(c => c[1]) || !crcs.ok) msg('m-preparar', T('mini.check_failed'), 'ruim');
     else msg('m-preparar', T('mini.ready', img.length.toLocaleString(NUM)), 'bom');
   } catch (e) {
@@ -178,13 +182,18 @@ $('b-preparar').addEventListener('click', exclusive(async () => {
   }
   libera();
 }));
-['c-canais', 'c-risco', 'c-tipo', 'c-volta', 's-tipo-volta'].forEach(id => $(id).addEventListener('change', libera));
-$('s-tipo').addEventListener('change', () => { st.img = null; $('l-checks').textContent = ''; libera(); });
+['c-resgate', 'c-canais', 'c-risco', 'c-tipo', 'c-volta', 's-tipo-volta'].forEach(id => $(id).addEventListener('change', libera));
+$('s-tipo').addEventListener('change', invalidate);
 
 let parar = false;
 async function grava(img, ids) {
   libera();
   if ($(ids[0]).disabled || !img) throw new Error('Gravação bloqueada');
+  if (!ufwcheck(img, ids[0] === 'b-gravar' ? st.app : null).ok) {
+    msg(ids[1], T('mini.img_checks'), 'ruim');
+    invalidate();
+    return;
+  }
   const [bt, m, p, lg] = ids.map($);
   const log = t => { lg.hidden = false; lg.textContent += t + '\n'; lg.scrollTop = lg.scrollHeight; };
   lg.textContent = ''; p.hidden = false; p.value = 0; parar = false;
@@ -201,7 +210,7 @@ async function grava(img, ids) {
     msg(m.id, T('mini.stopped', e.message), 'ruim');
     if (/open/i.test(e.message)) log(T('mini.port_busy'));
   }
-  $('c-volta').checked = $('c-tipo').checked = false;
+  $('c-resgate').checked = $('c-volta').checked = $('c-tipo').checked = false;
   $('b-cancelar').hidden = true;
   libera();
 }
@@ -240,9 +249,11 @@ $('b-restaurar').addEventListener('click', exclusive(async () => {
   } catch (e) { msg('m-restaurar', T('inst.failed', e.message), 'ruim'); }
 }));
 
-$('b-volta').addEventListener('click', exclusive(async () => {
+$('b-volta').addEventListener('click', exclusive(() => grava(factory, ['b-volta', 'm-volta', 'p-volta', 'log-volta'])));
+$('b-base').addEventListener('click', exclusive(async () => {
+  factory = null;
   const tipo = $('s-tipo-volta').value;
-  if (tipo !== 'nrfb05' || $('b-volta').disabled) return;
+  if (tipo !== 'nrfb05' || $('b-base').disabled) return;
   try {
     msg('m-volta', T('mini.dl_stock_loader'));
     const stock = await baixaStock(tipo, () => {});
@@ -250,7 +261,8 @@ $('b-volta').addEventListener('click', exclusive(async () => {
     const img = await applyPatch(patch, stock);
     const crcs = ufwcheck(img), checks = await checkImage(img, stock, tipo);
     if (!crcs.ok || !checks.every(c => c[1])) throw new Error(T('mini.img_checks'));
-    await grava(img, ['b-volta', 'm-volta', 'p-volta', 'log-volta']);
+    factory = img;
+    msg('m-volta', 'Imagem de fábrica conferida. Entre em UPDATE e clique em Gravar.', 'bom');
   } catch (e) { msg('m-volta', T('inst.failed', e.message), 'ruim'); }
 }));
 

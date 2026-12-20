@@ -45,6 +45,8 @@ BUILTINS := $(wildcard $(if $(TOOLCHAIN),$(TOOLCHAIN)/../lib/clang/*/lib/pi32v2/
 
 BASE_CFLAGS := --target=pi32v2 -Os -ffreestanding -fno-builtin -ffunction-sections -fdata-sections \
                -std=c11 -Wall -Wextra -Isrc -DSPLIT_IMAGE=1
+SERVICE_PROFILE ?= 0
+FEATURE_FLAGS += -DSERVICE_PROFILE=$(SERVICE_PROFILE)
 CFLAGS := $(BASE_CFLAGS) $(FEATURE_FLAGS)
 # the core is the same in every build: no feature switch reaches it
 CORE_CFLAGS := $(BASE_CFLAGS) -DCORE_BUILD=1
