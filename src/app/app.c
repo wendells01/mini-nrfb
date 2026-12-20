@@ -1512,7 +1512,7 @@ static const char *menu_name(int i)
 	case M_CALL:    return "CALLSIGN";
 	case M_TASKS:   return "TASK MANAGER";
 	case M_BTNMAP:  return "BUTTON MAP";
-	case M_REGION:  return "REGION";
+	case M_REGION:  return NRFB_RATED_TX ? "FAIXAS TX" : "REGION";
 	case M_TXLOCK:  return "TX LOCK";
 	case M_PCINST:  return "PC INSTALL";
 	case M_BATRST:  return "BATT RESET";
@@ -1967,6 +1967,8 @@ static const char *menu_value(int i, char *b)
 	case M_REGION: {                     /* Hacked Edition 0.6: the amateur region, or the one being picked */
 		static const char *const N[REGION_COUNT] = { "ITU", "R2 AMERICAS", "R1 EUROPE/AFRICA", "R3 ASIA/OCEANIA",
 		                                             "BRAZIL" };
+		if (NRFB_RATED_TX)
+			return "136-174/400-480";
 		int r = s_menu_edit && s_menu_sel == M_REGION ? s_ch_pick : (int)TXLOCK_Region();
 		return r >= 0 && r < REGION_COUNT ? N[r] : "?";
 	}

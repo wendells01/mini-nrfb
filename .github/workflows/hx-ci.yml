@@ -47,7 +47,7 @@ jobs:
           python3 tools/mkappapi.py --check
 
       - name: Firmware NRFB
-        run: make -j4 nrfb TOOLCHAIN=$HOME/llvm/bin BUILD=build/fw
+        run: make -j4 mini-nrfb05 TOOLCHAIN=$HOME/llvm/bin BUILD=build/fw
 
       - uses: actions/setup-node@v4
         with:

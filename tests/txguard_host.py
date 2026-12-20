@@ -37,21 +37,23 @@ def check(ok, what):
         print('FAIL: ' + what)
 
 
-def run_c():
+def run_c(rated=False):
     out = os.path.join(ROOT, 'build', 'host')
     os.makedirs(out, exist_ok=True)
     exe = os.path.join(out, 'txguard_host' + ('.exe' if os.name == 'nt' else ''))
     srcs = ['radio/radio.c', 'radio/txlock.c', 'radio/txguard.c', 'variant/nrfb.c', 'store/calib.c',
             'store/channels.c', 'radio/tones.c', 'app/battery.c', 'radio/scan.c', 'radio/dualwatch.c', 'radio/vox.c',
             'radio/dtmfseq.c', 'radio/ax25.c', 'radio/brband.c', 'radio/morse.c']
-    subprocess.run(['gcc', '-std=c11', '-O1', '-Wall', '-Wextra', '-Werror', '-DRADIO_ENABLE_TX=1', '-DKIND_NRFB',
+    subprocess.run(['gcc', '-std=c11', '-O1', '-Wall', '-Wextra', '-Werror', '-DRADIO_ENABLE_TX=1', '-DKIND_NRFB', '-DNRFB_RATED_TX=%d' % rated,
                     '-DTXLOCK_REGIONS=1', '-DTXLOCK_REGION=0', '-DTXLOCK_UNLOCK=0', '-DCHANNELS_HOST_TEST',
                     '-I', os.path.join(ROOT, 'tests', 'stubs'), '-I', os.path.join(ROOT, 'tests'), '-I', SRC,
                     os.path.join(ROOT, 'tests', 'txguard_host.c')] + [os.path.join(SRC, s) for s in srcs] +
                    ['-o', exe], check=True)
     r = subprocess.run([exe], capture_output=True, text=True)
     sys.stdout.write(r.stdout)
-    check(r.returncode == 0, 'txguard_host.c')
+    check(r.returncode == 0, 'txguard_host.c rated=%s' % rated)
+    if not rated:
+        run_c(True)
 
 
 def make_var(name, *args):

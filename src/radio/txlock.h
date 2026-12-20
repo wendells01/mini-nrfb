@@ -25,6 +25,9 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#ifndef NRFB_RATED_TX
+#define NRFB_RATED_TX 0
+#endif
 #ifndef TXLOCK_REGIONS
 #define TXLOCK_REGIONS 1
 #endif

@@ -22,7 +22,7 @@ static Region_t s_region = TXLOCK_REGIONS ? (TXLOCK_REGION ? (Region_t)TXLOCK_RE
 
 bool TXLOCK_RegionFixed(void)
 {
-	return !TXLOCK_REGIONS || TXLOCK_REGION != 0;
+	return NRFB_RATED_TX || !TXLOCK_REGIONS || TXLOCK_REGION != 0;
 }
 
 bool TXLOCK_Available(TxLock_t mode, Region_t region)
@@ -33,9 +33,9 @@ bool TXLOCK_Available(TxLock_t mode, Region_t region)
 		return true;
 	case TXL_LOCAL:
 	case TXL_HAM_LOCAL:
-		return TXLOCK_LOCAL && TXLOCK_REGIONS && region != REGION_ITU && region != REGION_BR && region < REGION_COUNT;
+		return !NRFB_RATED_TX && TXLOCK_LOCAL && TXLOCK_REGIONS && region != REGION_ITU && region != REGION_BR && region < REGION_COUNT;
 	case TXL_UNLOCKED:
-		return TXLOCK_UNLOCK != 0;
+		return !NRFB_RATED_TX && TXLOCK_UNLOCK != 0;
 	default:
 		return false;
 	}
@@ -50,6 +50,10 @@ void TXLOCK_Set(TxLock_t mode, Region_t region)
 	else if (region >= REGION_COUNT || region == REGION_ITU)   /* ITU is the build without regions */
 		region = REGION_DEFAULT;
 	s_region = region;
+	if (NRFB_RATED_TX && (!TXLOCK_Available(mode, region) || (unsigned)mode >= TXL_COUNT)) {
+		s_mode = TXL_LOCKED;
+		return;
+	}
 	s_mode = mode < TXL_COUNT && TXLOCK_Available(mode, region) ? mode : TXL_HAM;
 }
 
@@ -87,7 +91,7 @@ const char *TXLOCK_ModeName(TxLock_t mode, Region_t region)
 {
 	switch (mode) {
 	case TXL_LOCKED:   return "LOCKED";
-	case TXL_HAM:      return "HAM";
+	case TXL_HAM:      return NRFB_RATED_TX ? "VHF/UHF" : "HAM";
 	case TXL_LOCAL:    return local_name(region);
 	case TXL_HAM_LOCAL:
 		switch (region) {
@@ -183,6 +187,11 @@ const char *TXLOCK_Check(uint32_t f, bool low_power, bool narrow)
 	case TXL_LOCKED:
 		return "SEM TX: TRAVADO";
 	case TXL_HAM:
+		/* The persisted normal/locked switch is retained. Region never expands
+		 * these windows. f is the actual TX carrier after split/offset. */
+		if (NRFB_RATED_TX)
+			return ((f >= 13600000u && f <= 17400000u) ||
+			        (f >= 40000000u && f <= 48000000u)) ? 0 : "SEM TX: FORA DA FAIXA";
 		return ham(f) ? 0 : "SEM TX: FORA DA FAIXA";
 #if TXLOCK_REGIONS && TXLOCK_LOCAL
 	case TXL_LOCAL:

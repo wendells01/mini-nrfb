@@ -69,6 +69,51 @@ int main(void)
 	gVfo.power = POWER_LOW;
 	gVfo.mod = MOD_AUTO;
 
+#if NRFB_RATED_TX
+	/* Real PTT and split paths with the NRFB driver and synthetic calibration. */
+	const uint32_t yes[] = {13600000u, 17019000u, 17400000u, 40000000u, 48000000u};
+	const uint32_t no[] = {13599999u, 17400001u, 22000000u, 35000000u, 39999999u, 48000001u, 52000000u};
+	for (unsigned r = REGION_US; r < REGION_COUNT; r++) {
+		TXLOCK_Set(TXL_HAM, (Region_t)r);
+		for (unsigned i = 0; i < N(yes); i++) {
+			bool on = ptt(yes[i], 0);
+			OK(on && tuned_freq == yes[i] && reg30 == 0xC1FE && reg36 != 0x7F, "PTT %u", yes[i]);
+			if (on)
+				RADIO_EndTx();
+		}
+		for (unsigned i = 0; i < N(no); i++) {
+			bool on = ptt(17019000u, no[i]);
+			OK(!on && reg36 == 0x7F && RADIO_CwTxRefusalAt(no[i]), "split blocked %u", no[i]);
+			if (on)
+				RADIO_EndTx();
+		}
+	}
+	gVfo.power = POWER_HIGH;
+	OK(ptt(17019000u, 0) && tuned_freq == 17019000u && (reg36 >> 8) == cal[0x1D], "170.190 high bias");
+	RADIO_EndTx();
+	gVfo.power = POWER_LOW;
+	OK(ptt(14500000u, 17019000u) && tuned_freq == 17019000u && (reg36 >> 8) == cal[0x9D], "split 170.190, VHF bias");
+	TXGUARD_SetFrequency(45000000u);
+	OK(tuned_freq == 17019000u, "no live PA band change");
+	RADIO_EndTx();
+	gVfo.rx_only = true;
+	OK(!ptt(17019000u, 0), "RX only");
+	gVfo.rx_only = false;
+	for (unsigned i = 0; i <= 1; i++) {
+		cal[0x9D] = i ? 0xFF : 0;
+		CALIB_Set(cal);
+		OK(!ptt(17019000u, 0) && reg36 == 0x7F, "invalid VHF calibration");
+	}
+	make_cal();
+	CALIB_Set(cal);
+	TXLOCK_Set(TXL_LOCKED, REGION_BR);
+	OK(!ptt(17019000u, 0), "locked");
+	TXLOCK_Set((TxLock_t)99, REGION_BR);
+	OK(!ptt(17019000u, 0), "invalid mode");
+	printf("NRFB V0.05: %d checks passed, %d failed\n", passed, fails);
+	return fails != 0;
+#endif
+
 	/* 1. the lock itself: BR by default, chosen in the menu (0.6), HAM only */
 	OK(TXLOCK_Region() == REGION_BR && TXLOCK_Mode() == TXL_HAM && !TXLOCK_RegionFixed(), "BR by default, HAM, chosen");
 	TXLOCK_Set(TXL_HAM, REGION_BR);

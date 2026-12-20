@@ -45,6 +45,13 @@ BUILTINS := $(wildcard $(if $(TOOLCHAIN),$(TOOLCHAIN)/../lib/clang/*/lib/pi32v2/
 
 BASE_CFLAGS := --target=pi32v2 -Os -ffreestanding -fno-builtin -ffunction-sections -fdata-sections \
                -std=c11 -Wall -Wextra -Isrc -DSPLIT_IMAGE=1
+# Only the NRFB V0.05 release target uses the manufacturer's two TX windows.
+ifneq ($(filter mini-nrfb05,$(MAKECMDGOALS)),)
+ifneq ($(words $(MAKECMDGOALS)),1)
+$(error build mini-nrfb05 separately)
+endif
+FEATURE_FLAGS += -DNRFB_RATED_TX=1
+endif
 SERVICE_PROFILE ?= 0
 FEATURE_FLAGS += -DSERVICE_PROFILE=$(SERVICE_PROFILE)
 CFLAGS := $(BASE_CFLAGS) $(FEATURE_FLAGS)
@@ -165,6 +172,8 @@ $(BUILD)/image.elf: $(BUILD)/core/core.bin $(BUILD)/system.bin $(MODULE_BIN) $(E
 $(TARGET).bin: $(BUILD)/image.elf
 	$(OBJCOPY) -O binary --gap-fill=0xff $< $@
 
+.PHONY: mini-nrfb05
+mini-nrfb05: $(NRFB_TARGET).bin
 nrfb: $(NRFB_TARGET).bin
 
 $(BUILD)/core/core-nrfb.elf: $(NRFB_CORE_OBJ) src/core/core.ld

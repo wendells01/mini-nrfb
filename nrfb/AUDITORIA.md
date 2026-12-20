@@ -14,8 +14,9 @@ O [site da Hacked](https://mini.moretes.com/instalar/) indica testes na V0.05. O
 
 - [radio.h](../src/radio/radio.h) permite 18–660 e 840–1300 MHz em passos internos de 10 Hz, com lacuna e limite de armazenamento abaixo de 1000 MHz nos registros de oito dígitos. Preservamos a cobertura de sintonia existente. Não há curva de sensibilidade desta placa que justifique ampliar ou declarar toda a faixa utilizável.
 - [radio.c](../src/radio/radio.c) comuta o caminho VHF abaixo de 300 MHz e UHF a partir de 300 MHz. O caminho 400–520 MHz reaproveitado em frequências muito mais altas pode apresentar grandes perdas. As chaves de RF, casamento, filtros, ganho, antena e rejeição a imagens limitam a recepção. O teste em 170,190 MHz confirmou a frequência solicitada ao driver e os sinais VHF. Não mediu SINAD nem ouviu uma repetidora.
-- Não há caminho de PA selecionado em 108–136 ou 200–300 MHz. Os limites de [calib.c](../src/store/calib.c) saturam o índice da tabela. Reutilizar o último valor não prova potência, eficiência, temperatura nem pureza espectral. Nenhuma nova faixa TX foi habilitada. A configuração BR permite portadoras de 144–148 e 430–440 MHz, inclusive bordas, sujeitas a demais travas. Isso não comprova autorização, ocupação espectral ou segurança elétrica. O operador deve considerar largura e licença.
-- [txlock.c](../src/radio/txlock.c) recebe a frequência efetiva, incluindo TX separado. A política adicional só restringe a regional. Compilar com make nrfb TOOLCHAIN=/caminho/bin SERVICE_PROFILE=0 mantém a política original. Valor 1 bloqueia TX pela trava. Valor 2 exige preencher authorized em [service_profile.h](../src/radio/service_profile.h) com intervalos inclusivos de 10 Hz, ordenados e sem sobreposição. Zero inicial, inversão, sobreposição ou perfil desconhecido bloqueiam. Os exemplos de teste não são autorizações. O perfil 2 não libera serviços fora do envelope regional. O instalador distribui o perfil 0. A seleção de perfil não altera o formato do codeplug.
+- Não há caminho de PA selecionado em 108–136 ou 200–300 MHz. Os limites de [calib.c](../src/store/calib.c) saturam o índice da tabela. Reutilizar o último valor não prova potência, eficiência, temperatura nem pureza espectral. Na 0.6.2-rc1, o alvo mini-nrfb05 inclui as duas faixas de TX publicadas pela [Baofeng](https://www.baofengradio.com/products/5r-mini?variant=41980998975568), 136–174 MHz e 400–480 MHz inclusive. A [Miklor](https://www.miklor.com/COM/Review_UV5R_Mini.php) também lista essas faixas. As medições dela não discriminam 170,190 MHz ou a revisão NRFB V0.05. O proprietário relata TX nessa frequência com o original. A declaração do modelo e o relato não medem temperatura, potência nem pureza espectral deste firmware.
+- [txlock.c](../src/radio/txlock.c) verifica a frequência efetiva após split ou deslocamento. A 0.6.2-rc1 dispensa seleção de perfil. A região gravada não restringe nem amplia as duas faixas. Trava geral, canais RX, modulação, potência e calibração continuam verificados. Uma mudança de frequência por aplicativo durante TX é bloqueada para evitar reaproveitar a polarização e o caminho de RF de outra frequência. Isso restringe correções Doppler durante a transmissão. A 0.6.1-rc1 e o alvo nrfb herdado mantêm a trava regional.
+- Em 170,190 MHz a linha VHF usa índice 13. Os testes de PTT com calibração sintética verificam offsets 0x1D e 0x9D, potência alta e baixa. As bordas são limites da portadora. Respeite a largura de emissão e a autorização do serviço.
 - A potência e os temporizadores originais foram mantidos. Não localizamos corte térmico explícito por sensor. Timeout de TX não mede temperatura. A voz agora recusa também bias 0xFF, como CW. Pode haver recusa adicional se o rádio realmente usar esse byte como ajuste válido. Não substitui uma auditoria integral da calibração.
 
 ## Memória e instalação
@@ -29,9 +30,10 @@ Use o [procedimento de recuperação](../README.md). O seletor incorpora até 10
 
 ## Verificação
 
-Compilador pi32v2-23.1.6-2 verificado, SDK JieLi fdc018d. Builds NRFB normal, debug e perfil 1. make check incluindo os exemplos WebAssembly com ferramenta publicada por Moretes. Avisos herdados de sinal em app.c e conversão de endereço no host. Testes adicionais reproduzíveis na raiz:
+Compilador pi32v2-23.1.6-2 verificado, SDK JieLi fdc018d. Builds mini-nrfb05 normal e debug. Boot normal e entrada em UPDATE testados em emulação pi32v2. O teste txguard_host.py executa separadamente o caminho regional legado e o novo caminho NRFB. make check incluindo os exemplos WebAssembly com ferramenta publicada por Moretes. Avisos herdados de sinal em app.c e conversão de endereço no host. Testes adicionais reproduzíveis na raiz:
 
-    python3 nrfb/profiles.py
+    python3 tests/txguard_host.py
+    python3 nrfb/profiles.py  # legado
     node nrfb/test.mjs
     node nrfb/wizard.mjs
     python3 tests/chirp_host.py --chirp /caminho/para/chirp

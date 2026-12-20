@@ -1,5 +1,6 @@
 /* Open-UV5R-Mini, Hacked Edition: the app interface's guards on the transmitter. See radio/txguard.h. */
 #include "radio/txguard.h"
+#include "radio/txlock.h"
 #include "driver/bk4819.h"
 #include "radio/radio.h"
 
@@ -40,6 +41,9 @@ void TXGUARD_SetFrequency(uint32_t freq_10hz)
 	if (RADIO_State() == RADIO_TX) {
 		/* the synthesizer is the transmitter's now: only where the radio would start this transmission itself */
 		const char *why = RADIO_CwActive() ? RADIO_CwTxRefusalAt(freq_10hz) : RADIO_TxRefusalAt(freq_10hz);
+		/* Retuning a live PA does not reselect the front end or bias. */
+		if (NRFB_RATED_TX && freq_10hz != (gVfo.tx_freq ? gVfo.tx_freq : gVfo.freq))
+			return;
 		if (why)
 			return;
 	}

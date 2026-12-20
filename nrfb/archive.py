@@ -15,7 +15,7 @@ for tag in tags.splitlines():
         continue
     out = index.parent/tag
     name = 'mini-nrfb05.bin'
-    subprocess.run(['gh', 'release', 'download', tag, '-p', name, '-p', 'SHA256SUMS', '-D', out], check=True)
+    subprocess.run(['gh', 'release', 'download', tag, '--clobber', '-p', name, '-p', 'SHA256SUMS', '-D', out], check=True)
     image = (out/name).read_bytes()
     digest = hashlib.sha256(image).hexdigest()
     if (out/'SHA256SUMS').read_text().split() != [digest, name] or not (

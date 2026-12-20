@@ -7,6 +7,8 @@ if not re.fullmatch(r'v\d+\.\d+\.\d+(?:-rc\d+)?', tag):
     sys.exit('invalid release tag')
 root = Path('build/pages')
 fw = Path('build/fw/firmware-nrfb.bin').read_bytes()
+if b'136-174/400-480' not in fw or b'FAIXAS TX' not in fw:
+    sys.exit('expected fixed NRFB factory TX windows')
 if not 0 < Path('build/fw/system-nrfb.bin').stat().st_size <= 0x4C000:
     sys.exit('invalid system layout')
 if not 0x52000-0x100 < len(fw) <= 0x77000-0x100 or fw.count(
