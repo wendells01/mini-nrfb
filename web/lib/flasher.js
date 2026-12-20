@@ -176,6 +176,7 @@ export async function flashRadio(link, image, opts = {}) {
             tr('note', `request 0x${off.toString(16)}+${n} not answered: a newer one came during the pause`); continue;
           }
         }
+        if (n > MAX_READ || off + n > image.length) throw new Error("request outside image");
         const ans = new Uint8Array(8 + n); ans.set(d.subarray(0, 8)); ans.set(image.subarray(off, off + n), 8);
         await send(CMD_DATA, ans);
         if (phase === 'loader' && !areaLen) log(`  loader read 0x${off.toString(16)}, ${n} bytes`);

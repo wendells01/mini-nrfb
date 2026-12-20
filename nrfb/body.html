@@ -1,0 +1,76 @@
+<div id="sem-serial" class="aviso perigo" hidden><p class="aviso-tit">Este navegador não fala com o cabo</p><p>Use o <strong>Chrome</strong> ou o <strong>Edge</strong> num computador (Windows, macOS ou Linux). Celular e Firefox não têm Web Serial.</p></div>
+<ol class="passos">
+<li class="passo" id="passo-backup" data-estado="aberto">
+<h2>Backup dos canais e ajustes</h2>
+<p>Ligue o rádio normalmente (sem segurar tecla), na tela principal, com o cabo encaixado. O assistente lê a memória de canais, os VFOs, os ajustes, o DTMF e as zonas, do mesmo jeito que o CHIRP, e salva dois arquivos no seu computador: <code>.json</code> (cópia exata, serve para restaurar) e <code>.csv</code> (planilha no formato do CHIRP).</p>
+<div class="linha"><button class="botao principal" id="b-ler">Ler o rádio e salvar o backup</button><span class="msg" id="m-ler"></span></div>
+<progress id="p-ler" value="0" max="1" hidden></progress>
+<p><strong>Confirme o backup:</strong> escolha aqui o arquivo <code>.json</code> que acabou de ser salvo. O passo 2 só abre quando o arquivo confere com o que foi lido do rádio.</p>
+<div class="linha"><input type="file" id="f-confere" accept=".json,application/json"><span class="msg" id="m-confere"></span></div>
+<p class="pequeno">A calibração do rádio fica numa área da memória que nem a leitura nem a gravação pelo cabo tocam. Ela continua no rádio.</p>
+</li>
+
+<li class="passo" id="passo-instalar" data-estado="bloqueado">
+<h2>Instalar a Hacked Edition</h2>
+<fieldset id="fs-instalar" disabled style="border:0;padding:0;margin:0">
+<p><label>Tipo do rádio (segure 8 ao ligar para ver):
+<select id="s-tipo">
+<option value="">Escolha</option>
+<option value="nrfb05">5RMINI NRFB, firmware de fábrica V0.05</option>
+</select></label></p>
+<p><label>Versão: <select id="s-versao"><option value="">Carregando a lista...</option></select></label></p>
+<div class="linha"><button class="botao" id="b-preparar">Baixar e montar o arquivo</button><span class="msg" id="m-preparar"></span></div>
+<progress id="p-preparar" value="0" max="1" hidden></progress>
+<details><summary>O download do firmware de fábrica falhou?</summary>
+<p>Baixe você mesmo o arquivo do seu tipo (por exemplo <code>stock-nrfb-v0.05-hw1.7.ufw</code>) da <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini#which-radio" rel="noopener" target="_blank">pasta indicada pelo projeto original</a> e escolha aqui. Ele é conferido pelo SHA-256 do mesmo jeito.</p>
+<input type="file" id="f-stock" accept=".ufw">
+</details>
+<ul id="l-checks" class="pequeno"></ul>
+<label class="marca-check"><input type="checkbox" id="c-risco"> <span>Entendo que gravar firmware pode deixar o rádio sem funcionar, que faço isso por minha conta, e que este firmware só transmite em faixas de radioamador (de fábrica, as do Brasil: 144-148 e 430-440 MHz), dentro da minha licença.</span></label>
+<label class="marca-check"><input type="checkbox" id="c-tipo"> <span>Conferi 5RMINI NRFB segurando 8 ao ligar e V0.05 de fábrica, hardware V1.7 em Radio Info. É o mesmo rádio do backup.</span></label>
+<div class="combo">
+<svg viewBox="0 0 150 230" role="img" aria-label="Rádio visto de frente: segure PTT-A e a tecla = na lateral esquerda e gire o botão de liga no alto">
+<rect x="58" y="2" width="7" height="44" rx="3" fill="#2a313b"/>
+<rect x="30" y="40" width="96" height="182" rx="16" fill="#151a21" stroke="#3a434f" stroke-width="2"/>
+<rect x="42" y="54" width="72" height="62" rx="5" fill="#05070a" stroke="#2a313b"/>
+<rect x="48" y="62" width="60" height="8" rx="2" fill="#1d2836"/><text x="78" y="96" fill="#8fb3d9" font-family="monospace" font-size="11" text-anchor="middle">UPDATE...</text>
+<g fill="#2a313b"><rect x="44" y="132" width="20" height="10" rx="3"/><rect x="68" y="132" width="20" height="10" rx="3"/><rect x="92" y="132" width="20" height="10" rx="3"/><rect x="44" y="150" width="20" height="10" rx="3"/><rect x="68" y="150" width="20" height="10" rx="3"/><rect x="92" y="150" width="20" height="10" rx="3"/><rect x="44" y="168" width="20" height="10" rx="3"/><rect x="68" y="168" width="20" height="10" rx="3"/><rect x="92" y="168" width="20" height="10" rx="3"/></g>
+<g class="seg"><rect x="20" y="70" width="12" height="34" rx="4" fill="var(--acento)"/><text x="16" y="91" fill="var(--acento)" font-family="sans-serif" font-size="10" font-weight="700" text-anchor="end" transform="rotate(-90 16 91)" dx="20">PTT-A</text></g>
+<rect x="21" y="110" width="10" height="24" rx="4" fill="#3a434f"/>
+<g class="seg"><rect x="21" y="142" width="10" height="16" rx="4" fill="var(--acento)"/><text x="12" y="154" fill="var(--acento)" font-family="monospace" font-size="13" font-weight="700" text-anchor="middle">=</text></g>
+<g><circle cx="108" cy="30" r="10" fill="#2a313b" stroke="var(--ok)" stroke-width="2"/><text x="132" y="22" fill="var(--ok)" font-family="sans-serif" font-size="9" font-weight="700" text-anchor="middle">ligar</text></g>
+</svg>
+<div>
+<p><strong>Agora o modo de atualização:</strong></p>
+<ol class="combo-passos">
+<li>Desligue o rádio.</li>
+<li>Segure <kbd>PTT-A</kbd> e <kbd>=</kbd> (a teclinha da lateral).</li>
+<li>Ligue e solte quando aparecer <code>UPDATE...</code>.</li>
+<li>Clique em <strong>Gravar</strong> e escolha a porta do cabo.</li>
+</ol>
+</div>
+</div>
+<div class="linha"><button class="botao principal" id="b-gravar" disabled>Gravar</button><span class="msg" id="m-gravar"></span></div>
+<progress id="p-gravar" value="0" max="1" hidden></progress>
+<pre class="log" id="log-gravar" hidden></pre>
+<p class="pequeno">Se parar no meio: deixe o cabo, tire e recoloque a bateria, ligue sem segurar nenhuma tecla (a tela fica apagada) e clique em Gravar de novo com o mesmo arquivo. O carregador continua de onde parou.</p>
+</fieldset>
+</li>
+<li class="passo" id="passo-voltar" data-estado="aberto">
+<h2>Restaurar ou voltar ao original</h2>
+<h3>Restaurar canais e ajustes</h3>
+<p>Com o rádio ligado na tela principal (não no modo de atualização), escolha o seu backup <code>.json</code>. O assistente lê o rádio, grava só os blocos que mudaram e confere cada um lendo de volta.</p>
+<label><input type="checkbox" id="c-canais"> Confirmo que este backup é do mesmo NRFB V0.05 V1.7. Para restaurar canais, faça primeiro o backup atual no passo 1 e carregue o antigo abaixo antes de marcar.</label>
+<div class="linha"><input type="file" id="f-restaurar" accept=".json,application/json"><button class="botao" id="b-restaurar" disabled>Restaurar no rádio</button><span class="msg" id="m-restaurar"></span></div>
+<progress id="p-restaurar" value="0" max="1" hidden></progress>
+<h3>Voltar ao firmware de fábrica</h3>
+<p>Para voltar, valide o backup no passo 1 ou abra acima o JSON salvo antes da falha. Nesse segundo caso só é possível conferir o formato e os tamanhos, sem identificar o aparelho.</p>
+<p>Monta o firmware de fábrica do seu tipo com o carregador do MM9PDY e grava pelo mesmo modo de atualização. Confira canais e ajustes após reiniciar.</p>
+<p><label>Tipo do rádio: <select id="s-tipo-volta"><option value="">Escolha</option><option value="nrfb05">NRFB V0.05</option></select></label></p>
+<label class="marca-check"><input type="checkbox" id="c-volta"> <span>Tenho backup deste aparelho e confirmei 5RMINI NRFB V0.05 de fábrica, hardware V1.7. Aceito o risco.</span></label>
+<p>Desligue, segure <strong>PTT-A</strong> e <kbd>=</kbd>, ligue, solte em <code>UPDATE...</code> e clique:</p>
+<div class="linha"><button class="botao" id="b-volta" disabled>Gravar o firmware de fábrica</button><span class="msg" id="m-volta"></span></div>
+<progress id="p-volta" value="0" max="1" hidden></progress>
+<pre class="log" id="log-volta" hidden></pre>
+</li>
+</ol>

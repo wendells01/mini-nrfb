@@ -2,6 +2,7 @@
 #include "radio/txlock.h"
 
 typedef struct { uint32_t lo, hi; } Range_t;
+#include "service_profile.h"
 
 /* Amateur bands this radio can transmit on (2 m and 70 cm), by region. ITU: the part common to regions 1-3. */
 static const Range_t HAM_ITU[] = { { 14400000u, 14600000u }, { 43000000u, 44000000u } };
@@ -176,6 +177,8 @@ static const char *local(uint32_t f, bool low_power, bool narrow)
 
 const char *TXLOCK_Check(uint32_t f, bool low_power, bool narrow)
 {
+	if (!profile_allows(f))
+		return "SEM TX: PERFIL";
 	switch (s_mode) {
 	case TXL_LOCKED:
 		return "SEM TX: TRAVADO";

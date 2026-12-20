@@ -1,15 +1,11 @@
-# CI da Hacked Edition: em todo push e pull request compila o firmware NRFB com o pi32v2-llvm fixado (o mesmo de
-# release.yml e pages.yml) e roda os testes de PC que não precisam do site em wasm (esses ficam no pages.yml).
-# rf_example_host.mjs e pin_example_host.mjs ficam de fora: precisam do compilador da página (build/site, só no pages.yml).
-# Sobe só o firmware-nrfb.bin como artefato, nunca um .ufw: o .ufw leva o firmware de fábrica da Baofeng.
-# Não publica nada: versões continuam sendo feitas à mão (tags hx-*).
 name: HX CI
 
 on:
   push:
-    branches: [hacked-br]
+    branches: [main]
+    tags: ['v*']
   pull_request:
-  workflow_dispatch:
+
 
 permissions:
   contents: read
@@ -66,7 +62,12 @@ jobs:
             if sh -c "$cmd"; then echo "ok"; else falhas="$falhas\n  $cmd"; echo "::error::falhou: $cmd"; fi
             echo "::endgroup::"
           done <<'LISTA'
-            python3 tests/txguard_host.py
+            TOOLCHAIN=$HOME/llvm/bin python3 tests/txguard_host.py
+            python3 tests/radio_host.py
+            python3 tests/watch_host.py
+            python3 nrfb/profiles.py
+            node nrfb/test.mjs
+            node --check nrfb/install.js
             python3 tests/battery_full_host.py
             python3 tests/scan_candidate_host.py
             python3 tests/scanskip_host.py
@@ -114,3 +115,39 @@ jobs:
           name: firmware-nrfb
           path: build/fw/firmware-nrfb.bin
           if-no-files-found: error
+
+      - name: Validate image and package Pages
+        run: |
+          version=v0.0.0-rc0
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then version="$GITHUB_REF_NAME"; fi
+          python3 nrfb/package.py "$version"
+      - if: startsWith(github.ref, 'refs/tags/')
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/pages
+
+  publish:
+    needs: build-and-test
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tar xf artifact.tar
+          cd "firmware/$GITHUB_REF_NAME"
+          sha256sum -c SHA256SUMS
+          gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" || gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --verify-tag --prerelease --notes "Experimental. NRFB V0.05 HW V1.7. Não grave o BIN diretamente. Base [Open UV-5R Mini](https://github.com/MegaTheLEGEND/Open-UV5R-Mini) e [Hacked Edition](https://github.com/fernandofatech/uv5r-mini-hacked). Veja LICENSE.md e LICENSE.jieli." mini-nrfb05.bin SHA256SUMS ../../LICENSE.md ../../LICENSE.jieli
+      - id: deploy
+        uses: actions/deploy-pages@v4

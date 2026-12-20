@@ -892,10 +892,9 @@ static const char *tx_refusal(uint32_t f, bool low, bool narrow, bool cw)
 		return "SEM TX: SEM CALIB";
 	if ((bias = CALIB_PaBias(f, gVfo.power)) == 0)   /* no calibration for this frequency: no TX */
 		return "SEM TX: CALIBRACAO 0";
-	/* An erased endpoint is not a measured CW power setting (the p3 build's check). Voice admits 0xFF as before: this is
-	 * not a calibration-integrity check. */
-	if (cw && bias == 0xFFu)
-		return "SEM CW: CALIB FF";
+	/* Refuse an erased PA bias for voice as well as CW. */
+	if (bias == 0xFFu)
+		return cw ? "SEM CW: CALIB FF" : "SEM TX: CALIB FF";
 	return 0;
 }
 

@@ -174,6 +174,8 @@ int main(void)
 {
 	RADIO_Init();
 
+	at(17019000u);
+	CHECK(tuned_freq == 17019000u && test_pins[PIN_RX_FRONT] && !(reg33 & BK4819_GPIO_RX_UHF), "170.190 MHz VHF RX");
 	/* band switch outputs on receive */
 	at(14552000u);
 	CHECK(test_pins[PIN_RX_FRONT] && !(reg33 & BK4819_GPIO_RX_UHF), "VHF receive front end");
@@ -690,6 +692,7 @@ int main(void)
 	/* transmit guard (Hacked Edition 0.6: in Region 2, edges included; BR is the default) */
 	gVfo.power = POWER_LOW;
 	CHECK(TXLOCK_Region() == REGION_BR, "BR by default");
+	CHECK(TXLOCK_Check(17019000u, true, true), "170.190 RX only");
 	TXLOCK_Set(TXL_HAM, REGION_US);
 	{
 		static const struct { uint32_t f; int ok; } T[] = {
@@ -1081,7 +1084,7 @@ int main(void)
 		CALIB_Set(cal);
 		CHECK(RADIO_CwTxRefusalAt(14552000u) && !strcmp(RADIO_CwTxRefusalAt(14552000u), "SEM CW: CALIB FF"),
 		      "CW: an erased calibration endpoint is refused");
-		CHECK(!RADIO_TxRefusalAt(14552000u), "voice admits an erased endpoint, as before: the CW check only");
+		CHECK(RADIO_TxRefusalAt(14552000u), "voice refuses erased PA bias");
 		cal[0x080 + 0x10 + 5] = 0;
 		CALIB_Set(cal);
 		CHECK(RADIO_CwTxRefusalAt(14552000u) && !strcmp(RADIO_CwTxRefusalAt(14552000u), "SEM TX: CALIBRACAO 0"),
