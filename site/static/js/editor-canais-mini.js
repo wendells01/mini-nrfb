@@ -9,6 +9,13 @@ import { makeMini } from './canais-mini.js';
 const mini = makeMini(cps);
 
 async function comCabo(tarefa) {
+  const panel = document.querySelector('main[data-central]');
+  if (panel) panel.inert = true;
+  try { return await conectar(tarefa); }
+  finally { if (panel) panel.inert = false; }
+}
+
+async function conectar(tarefa) {
   if (!('serial' in navigator)) throw new Error(T('ed.no_serial'));
   const porta = await navigator.serial.requestPort();
   const link = new WebSerialLink(porta);

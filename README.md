@@ -22,3 +22,12 @@ Compile com `make mini-nrfb05 TOOLCHAIN=/caminho/llvm/bin` após preparar o SDK 
 6. Para retornar à fábrica, abra o JSON anterior na seção de restauração, sem escrever canais, confirme a variante e use a opção de fábrica. O arquivo é o original com loader de recuperação. Se o loader não responder ou o erro persistir, pare e procure assistência. Não use firmware de outra variante nem apague a flash. A recuperação por cabo não é garantida.
 
 O CI compila em pushes e PRs. Tags como v0.6.2-rc1 publicam pré-releases e a página após os testes. Cada release retém o BIN e SHA256SUMS. O assistente oferece a versão atual, versões anteriores compatíveis quando disponíveis e o retorno de fábrica. Consulte a auditoria para o uso de versões arquivadas.
+
+## Central do rádio
+
+- [CPS](https://wendells01.github.io/mini-nrfb/#cps) edita canais, tons e desvios, importa e exporta CSV do CHIRP e aceita o JSON do assistente. A gravação exige a base lida do rádio ou um backup que confira com ele. A tabela de TX corresponde à 0.6.2.
+- [Apps](https://wendells01.github.io/mini-nrfb/#apps) pesquisa o catálogo de [UV-5R-Mini-Apps](https://github.com/MegaTheLEGEND/UV-5R-Mini-Apps/tree/86e2c0260cab7d8a792dc350905717cb95f79715) e consulta os módulos via Web Serial. Os 56 apps da revisão 86e2c02 compilaram com as fontes desta versão. CALC e ANTENNA passaram por abertura, teclas e saída no emulador com o BIN NRFB 0.6.2. Alguns apps requerem modificação física. A instalação usa o gerenciador externo do Moretes, cujo catálogo pode mudar. Não aceite atualizações de sistema por lá se quiser manter o fork.
+- [Abertura](https://wendells01.github.io/mini-nrfb/#boot) lê e salva a imagem atual e aceita uma foto ou um BIN RGB565 de 32 KiB. O envio verifica o conteúdo anterior e relê o resultado. Desative a tela padrão da edição em MENU 0 7 1 5 para ver a imagem.
+- [Restaurar](https://wendells01.github.io/mini-nrfb/#recuperar) reúne o retorno à fábrica e a restauração de canais.
+
+Para publicar somente a página, execute HX CI manualmente na main. O workflow usa as releases já publicadas e verifica SHA-256 antes de montar o índice. Para o teste de interface, sirva build/pages na porta 18766, com Playwright e Chromium disponíveis, e rode `node nrfb/portal.test.mjs`. O teste substitui a porta serial por uma simulação.

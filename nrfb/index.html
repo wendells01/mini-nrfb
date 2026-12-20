@@ -1,27 +1,64 @@
-<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c1116">
+<title>UV-5R Mini · Central NRFB</title>
 <link rel="icon" href="data:,">
-<title>UV-5R Mini • NRFB V0.05</title>
-<style>
-:root{color-scheme:dark;--acento:#7cdad0;--ok:#86da91}
-body{font:16px/1.55 system-ui;margin:auto;max-width:760px;padding:4vw;background:#10171e;color:#ecf1f5;overflow-wrap:anywhere}
-h1,h2{line-height:1.15}h1{font-size:clamp(2rem,6vw,3rem);margin:.3em 0}small,a,.bom{color:var(--acento)}
-.passo,aside{background:#192631;padding:clamp(14px,3vw,26px);border:1px solid #374a58;border-radius:14px;margin:20px 0}
-.passos{list-style:none;padding:0;counter-reset:steps}h2:before{counter-increment:steps;content:counter(steps) ". ";color:var(--acento)}
-fieldset{min-width:0}button,input,select,progress{font:inherit;box-sizing:border-box;max-width:100%;margin:6px 0}
-button,select{border:0;border-radius:8px;padding:.65em .9em}button{background:var(--acento);color:#09221f;font-weight:650;cursor:pointer}
-button:disabled{opacity:.45;cursor:default}.marca-check,.msg{display:block;margin:.8rem 0}progress{width:100%}
-.ruim,.perigo,aside{color:#ffcd8f}svg{width:105px}.combo{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
-pre{max-height:15em;overflow:auto;white-space:pre-wrap}#b-cancelar{position:fixed;bottom:16px;right:16px;background:#ffcd8f}
-</style>
-<main>
-<small>HACKED EDITION · EXPERIMENTAL</small>
-<h1>UV-5R Mini</h1>
-<strong>5RMINI NRFB · V0.05 de fábrica · Hardware V1.7</strong>
-<aside>Esta versão ainda não foi testada em rádio físico. Uma gravação pode inutilizar o aparelho. A porta serial não diferencia V0.04 de V0.05. Se houver dúvida, pare. Radio ID e etiqueta não comprovam a variante.</aside>
-<p>Use Chrome ou Edge no Windows, macOS ou Linux, cabo de programação e bateria carregada. Feche o CHIRP. Mantenha o mesmo rádio conectado. O backup cobre canais e ajustes suportados. A calibração fica fora dele.</p>
-<p>Base <a href="https://github.com/fernandofatech/uv5r-mini-hacked">Hacked Edition · PU2TQF</a> e <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini">Open UV-5R Mini</a>. Loader <a href="ferramenta/vendor/mm9pdy/LICENSE.md">MM9PDY</a>. <a href="https://github.com/wendells01/mini-nrfb">Código e recuperação</a> · <a href="LICENSE.md">Licença</a> · <a href="LICENSE.jieli">JieLi</a></p>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main data-central>
+<header>
+  <a class="brand" href="#instalar"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M3 16v4m6-10v16m6-23v30m6-23v16m6-12v8m6-6v4"/></svg>Mini <b>NRFB</b></a>
+  <a href="https://github.com/wendells01/mini-nrfb" class="repo">GitHub ↗</a>
+</header>
+<div class="hero">
+  <div><small>BAOFENG &nbsp; / &nbsp; HACKED EDITION</small>
+  <h1>UV-5R Mini</h1>
+  <p class="meta">5RMINI NRFB <span>V0.05 de fábrica · HW V1.7</span></p>
+  <div class="pills"><a href="https://github.com/wendells01/mini-nrfb/releases" id="version">Versões ↗</a><span>Experimental</span></div></div>
+</div>
+<nav aria-label="Ferramentas do rádio">
+<a href="#instalar">Instalar</a><a href="#cps">CPS</a><a href="#apps">Apps</a><a href="#boot">Abertura</a><a href="#recuperar">Restaurar</a>
+</nav>
+<div id="browser" role="status"></div>
+<section data-tab="instalar">
+<div class="intro"><div><small>FIRMWARE</small><h2>Instalação pelo cabo</h2></div><a class="guide" href="https://github.com/wendells01/mini-nrfb#instalação-e-recuperação">Guia de instalação ↗</a></div>
+<aside><strong>Confira o rádio antes de começar.</strong> Segure 8 ao ligar para ver NRFB e confira V0.05 e V1.7 no Radio Info original. A porta não distingue V0.04 de V0.05. Uma gravação incorreta pode inutilizar o rádio. Esta versão ainda não foi testada em aparelho físico.</aside>
+<p>Use o mesmo aparelho em todas as etapas, com bateria carregada e cabo K1. Feche o CHIRP e outros programas que usam a porta.</p>
+</section>
 <!--wizard-->
-<p>Após concluir, confira a versão, o salvamento e a leitura dos canais. O resultado do loader não equivale à releitura integral da flash.</p>
+<section data-tab="cps" hidden>
+<div class="intro"><div><small>CPS · 999 CANAIS</small><h2>Editor de canais</h2></div><a href="#instalar">Fazer backup →</a></div>
+<p>Abra um JSON do assistente, importe um CSV do CHIRP ou leia o rádio em modo normal. Para gravar, use o JSON original ou uma leitura como base. O editor compara os dados antes de escrever e confere cada bloco alterado.</p>
+<aside>Na 0.6.2, o editor mantém TX em 136–174 e 400–480 MHz. Fora dessas faixas, converte o canal para somente RX. A versão anterior tem limites regionais. Confira o desvio e use apenas frequências autorizadas.</aside>
+<!--cps-->
+</section>
+<section data-tab="apps" hidden>
+<div class="intro"><div><small>OPEN UV-5R MINI</small><h2>Aplicativos</h2></div><a class="button" href="https://mini.moretes.com/ferramenta/remote.html#apps" target="_blank" rel="noopener">Gerenciar no Moretes ↗</a></div>
+<p>Consulte o catálogo ou conecte o rádio ligado normalmente para identificar os apps instalados. Os 56 apps compilaram com esta versão. Alguns exigem alterações físicas. O gerenciador do Moretes faz a instalação. Escolha apenas o app desejado e confirme no rádio. Atualizar o sistema por lá pode substituir este firmware.</p>
+<div class="tools"><button id="inspect">Ler apps do rádio</button><a href="https://mini.moretes.com/ferramenta/remote.html#remote" target="_blank" rel="noopener">Controle remoto ↗</a><a href="https://mini.moretes.com/ferramenta/remote.html#tools" target="_blank" rel="noopener">Ajustes avançados ↗</a></div>
+<p id="inventory" role="status"></p>
+<div class="tools"><input id="search" aria-label="Pesquisar aplicativos" type="search" placeholder="Buscar app"><select id="category" aria-label="Categoria"><option value="">Todas as categorias</option></select><output id="count"></output></div>
+<div id="catalog"></div>
+</section>
+<section data-tab="boot" hidden>
+<div class="intro"><div><small>LCD · 128 × 128</small><h2>Imagem de abertura</h2></div></div>
+<p>Com o nosso firmware ligado normalmente, leia e salve a imagem atual. Escolha uma imagem ou um backup RGB565 de 32 KB. A troca não requer reinstalar o firmware.</p>
+<div class="box picture">
+<div class="preview"><canvas width="128" height="128" id="pic" aria-label="Prévia da abertura"></canvas></div>
+<div><div class="tools"><button id="read-pic">Ler e salvar original</button><label class="button">Abrir imagem<input type="file" id="source-pic" accept="image/*,.bin"></label></div>
+<label class="marca-check"><input id="fit" type="checkbox"> Encaixar sem cortar</label>
+<div class="tools"><button id="save-pic" disabled>Baixar prévia .bin</button><button id="send-pic" disabled>Enviar ao rádio</button></div>
+<progress id="pic-progress" hidden max="1" value="0"></progress><p id="pic-status" role="status">Leia o original antes de enviar uma nova imagem.</p></div></div>
+<aside>Para ver sua imagem, escolha <strong>MENU → 0 7 1 5 → ABERTURA → DESLIGADA</strong>. Isso desativa a tela da edição e permite mostrar a imagem salva. Reinicie o rádio.</aside>
+</section>
+<footer>Base <a href="https://github.com/fernandofatech/uv5r-mini-hacked">Hacked Edition · PU2TQF</a> e <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini">Open UV-5R Mini</a> · <a href="https://github.com/MegaTheLEGEND/UV-5R-Mini-Apps">UV-5R-Mini-Apps</a> · <a href="apps/LICENSE.md">Licença dos apps</a> · <a href="ferramenta/vendor/mm9pdy/LICENSE.md">MM9PDY</a> · <a href="LICENSE.md">Licença</a> · <a href="LICENSE.jieli">JieLi</a></footer>
 </main>
 <button id="b-cancelar" hidden>Parar gravação</button>
-<script>window.HX_T=TEXTS</script><script type="module" src="js/install.js"></script></html>
+<script>window.HX_T=TEXTS</script>
+<script type="module" src="js/install.js"></script>
+<script type="module" src="js/central.js"></script>
+</body></html>

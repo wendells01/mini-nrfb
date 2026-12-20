@@ -1,6 +1,6 @@
 <div id="sem-serial" class="aviso perigo" hidden><p class="aviso-tit">Este navegador não fala com o cabo</p><p>Use o <strong>Chrome</strong> ou o <strong>Edge</strong> num computador (Windows, macOS ou Linux). Celular e Firefox não têm Web Serial.</p></div>
 <ol class="passos">
-<li class="passo" id="passo-backup" data-estado="aberto">
+<li data-tab="instalar" class="passo" id="passo-backup" data-estado="aberto">
 <h2>Backup dos canais e ajustes</h2>
 <p>Ligue o rádio normalmente (sem segurar tecla), na tela principal, com o cabo encaixado. O assistente lê a memória de canais, os VFOs, os ajustes, o DTMF e as zonas, do mesmo jeito que o CHIRP, e salva dois arquivos no seu computador: <code>.json</code> (cópia exata, serve para restaurar) e <code>.csv</code> (planilha no formato do CHIRP).</p>
 <div class="linha"><button class="botao principal" id="b-ler">Ler o rádio e salvar o backup</button><span class="msg" id="m-ler"></span></div>
@@ -10,7 +10,7 @@
 <p class="pequeno">A calibração do rádio fica numa área da memória que nem a leitura nem a gravação pelo cabo tocam. Ela continua no rádio.</p>
 </li>
 
-<li class="passo" id="passo-instalar" data-estado="bloqueado">
+<li data-tab="instalar" class="passo" id="passo-instalar" data-estado="bloqueado">
 <h2>Instalar a Hacked Edition</h2>
 <fieldset id="fs-instalar" disabled style="border:0;padding:0;margin:0">
 <p><label>Tipo do rádio (segure 8 ao ligar para ver):
@@ -57,8 +57,8 @@
 <p class="pequeno">Se parar no meio: deixe o cabo, tire e recoloque a bateria, ligue sem segurar nenhuma tecla (a tela fica apagada) e clique em Gravar de novo com o mesmo arquivo. O carregador continua de onde parou.</p>
 </fieldset>
 </li>
-<li class="passo" id="passo-voltar" data-estado="aberto">
-<h2>Restaurar ou voltar ao original</h2>
+<li data-tab="recuperar" hidden class="passo" id="passo-voltar" data-estado="aberto">
+<h2>Restaurar ou voltar ao original</h2><p>Somente 5RMINI NRFB V0.05 de fábrica, hardware V1.7. <a href="#instalar">Voltar ao backup</a></p>
 <h3>Restaurar canais e ajustes</h3>
 <p>Com o rádio ligado na tela principal (não no modo de atualização), escolha o seu backup <code>.json</code>. O assistente lê o rádio, grava só os blocos que mudaram e confere cada um lendo de volta.</p>
 <label><input type="checkbox" id="c-canais"> Confirmo que este backup é do mesmo NRFB V0.05 V1.7. Para restaurar canais, faça primeiro o backup atual no passo 1 e carregue o antigo abaixo antes de marcar.</label>

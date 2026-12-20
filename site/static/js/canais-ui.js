@@ -81,7 +81,7 @@ ${zonas}<td><span class="ed-nota"></span></td>
 
   tbody.addEventListener('change', e => {
     const tr = e.target.closest('tr[data-i]');
-    if (!tr) return;
+    if (!tr || tr.dataset.replacing) return;
     const r = st.rows[+tr.dataset.i], c = e.target.dataset.c, v = e.target.value;
     r.dirty = true;
     if (c === 'name') r.name = v.slice(0, ad.limits.nameMax);
@@ -95,14 +95,19 @@ ${zonas}<td><span class="ed-nota"></span></td>
     else if (c === 'power') r.power = v;
     else if (c === 'scan') r.skip = !e.target.checked;
     else if (c === 'zone' && ad.setZone) ad.setZone(r, v);
-    // transmissão fora de 144-148 / 430-440: vira só recepção, com aviso
+    // Uma frequência efetiva fora da tabela TX vira só recepção.
     const tx = txOf(r);
     r.forced = false;
     if (tx && !inTxBand(tx)) { r.duplex = 'off'; r.forced = true; }
-    if (['duplex', 'tone', 'freq', 'offset'].includes(c) || r.forced) {
+    if (['duplex', 'tone'].includes(c) || r.forced) {
+      // Replacing a focused input can itself dispatch change before removal.
+      tr.dataset.replacing = '1';
       tr.outerHTML = linhaHtml(r, +tr.dataset.i);
       marca(tbody.querySelector(`tr[data-i="${tr.dataset.i}"]`), r);
-    } else marca(tr, r);
+    } else {
+      if (c === 'freq' || c === 'offset') e.target.value = mhzText(r[c]);
+      marca(tr, r);
+    }
     resumo();
   });
   tbody.addEventListener('click', e => {

@@ -33,8 +33,8 @@ shutil.copy('LICENSE.md', root)
 shutil.copy('build/sdk/LICENSE.jieli', root)
 texts = json.loads(Path('site/strings.json').read_text())['js']
 pt = {k:v['pt'] for k,v in texts.items() if k.startswith(('mini.', 'inst.'))}
-page = Path('nrfb/index.html').read_text().replace('<!--wizard-->', Path('nrfb/body.html').read_text())
-(root/'index.html').write_text(page.replace('TEXTS', json.dumps(pt)))
+from assets import bundle
+bundle(root, texts, pt)
 print(tag, len(fw), digest)
 vendor = lib.parent/'vendor/mm9pdy'
 vendor.mkdir(parents=True, exist_ok=True)

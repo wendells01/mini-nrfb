@@ -42,7 +42,7 @@ export function hasNeeds(files, code) {
 }
 
 // #define APP_WARN "...": shown on the app's card, or ''
-export const warnOf = code => /^[ \t]*#[ \t]*define[ \t]+APP_WARN[ \t]+"([^"\n]{1,120})"/m.exec(code)?.[1] || '';
+export const warnOf = code => /^[ \t]*#[ \t]*define[ \t]+APP_WARN[ \t]+"([^"\n]{1,1024})"/m.exec(code)?.[1] || '';
 
 // #define APP_ID 9: ours that were in a build once; 0: none
 const idOf = code => { const id = +(/^[ \t]*#[ \t]*define[ \t]+APP_ID[ \t]+(\d+)/m.exec(code)?.[1] || 0); return MOVED.includes(id) ? id : 0; };

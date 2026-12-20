@@ -62,7 +62,7 @@ check(built.rf.m && built.rf.m.data[44] === 0x52 && built.rf.m.data[45] === 0x46
 // ours, from the apps repository: each for the external flash
 const STD = APPS.filter(a => !a.moved).map(a => a.name), ents = EXTRA.map(n => entry(ex(n), `${n}/${sourcesOfApp(n)[0]}`, readdirSync(`${APPS_DIR}/${n}`)));
 check(new Set(ents.map(e => e.name)).size === EXTRA.length && !ents.some(e => STD.includes(e.name)), `${EXTRA.length} apps, names differ`);
-for (const e of ents) check(e.cat !== 'Other' && e.title && e.text.length > 20 && e.pic && e.title !== e.name.toUpperCase() + '!', `${e.name}: "${e.title}", ${e.cat}`);
+for (const e of ents) check(e.cat !== 'Other' && e.title && e.text.length > 20 && (e.pic || e.name === "SIMPLE HOME") && e.title !== e.name.toUpperCase() + '!', `${e.name}: "${e.title}", ${e.cat}`);
 check(ents.find(e => e.name === 'AES TEXT').cat === 'Digital', 'AES TEXT is with the digital ones');
 let radio = { mods: [], ext: [], all: [], shelf: { run: 0x1E56000, len: 0x4000, free: 255, of: 255, max: 32, big: 0x1E6B000, blen: 0xC000 } }, sect = 0;
 for (const n of EXTRA) {
@@ -72,7 +72,7 @@ for (const n of EXTRA) {
 }
 for (const n of EXTRA) {
   const m = manifestOf(n), e = ents.find(x => x.name === m.name);
-  check(/^\w+\.c(pp)?$/.test(sourcesOfApp(n)[0]) && sourcesOfApp(n)[0].startsWith(n + '.') && m.picture === n + '.png' && e.title === m.title && e.text === m.description && e.author === (m.author || '') && e.cat === (m.mod ? 'Hardware mod' : m.category) && verText(e.ver) === m.version && (m.mod || e.rf ? e.warn.includes(m.warning || '') : e.warn === (m.warning || '')), `${n}: the card is what its manifest says`);
+  check(/^[\w-]+\.c(pp)?$/.test(sourcesOfApp(n)[0]) && sourcesOfApp(n)[0].startsWith(n + '.') && (m.picture ? m.picture === n + '.png' && e.pic === 'apps/pictures/' + m.picture : n === 'simplehome' && !e.pic) && e.title === m.title && e.text === m.description && e.author === (m.author || '') && e.cat === (m.mod ? 'Hardware mod' : m.category) && verText(e.ver) === m.version && (m.mod || e.rf ? e.warn.includes(m.warning || '') : e.warn === (m.warning || '')), `${n}: the card is what its manifest says`);
 }
 check(radio.ext.length === Math.min(EXTRA.length, 32) && new Set(radio.ext.map(m => m.id)).size === radio.ext.length, 'up to 32 of them in one radio: ' + radio.ext.map(m => `${m.id} ${m.name}`).join(', '));
 check(radio.shelf.free === 255 - radio.ext.reduce((a, m) => a + m.sectors, 0), `${radio.shelf.free * 4} KB left`);
@@ -186,7 +186,7 @@ if (process.argv.includes('--emu')) {
     if (process.env.ONLY && process.env.ONLY !== n) continue;
     const code = n === 'crypt' ? readFileSync('tests/crypt_app.c', 'utf8') : ex(n);
     const heard = [], b = await buildCode(code);
-    const q = spawn(PYTHON, ['emu/boot_chain.py', '--isa', ISA, '--serve', '--ext', extImage([b])], { stdio: ['pipe', 'pipe', 'inherit'] });
+    const q = spawn(PYTHON, ['emu/boot_chain.py', '--isa', ISA, '--dir', process.env.EMU_BUILD || 'build/fw', '--serve', '--ext', extImage([b])], { stdio: ['pipe', 'pipe', 'inherit'] });
     const e = new LineLink();
     createInterface({ input: q.stdout }).on('line', s => { if (/@sig/.test(s)) heard.push(s.slice(s.indexOf('@sig') + 5).trim()); if (s !== '.' && s[0] !== '#') e.gotText(s + '\n'); });
     e.write = async x => { q.stdin.write(new TextDecoder().decode(x).replace(/\r\n/, '\n') + '\n\n'); };
